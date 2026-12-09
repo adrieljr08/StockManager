@@ -13,22 +13,40 @@ namespace StockManager.Web.Controllers;
 public class ProductosController(ApplicationDbContext db) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index() => View(new ProductoListado
+    public async Task<IActionResult> Index(string? busqueda, int? categoriaId)
     {
-        Productos = await db.Productos.AsNoTracking()
-            .OrderBy(p => p.Nombre).ThenBy(p => p.Codigo)
-            .Select(p => new ProductoFila
-            {
-                Id = p.Id,
-                Codigo = p.Codigo,
-                Nombre = p.Nombre,
-                Categoria = p.Categoria.Nombre,
-                Precio = p.Precio,
-                Cantidad = p.Cantidad,
-                StockMinimo = p.StockMinimo
-            })
-            .ToListAsync()
-    });
+        busqueda = busqueda?.Trim();
+        var consulta = db.Productos.AsNoTracking();
+
+        if (!string.IsNullOrEmpty(busqueda))
+        {
+            consulta = consulta.Where(p =>
+                EF.Functions.Collate(p.Nombre, "Modern_Spanish_CI_AS").Contains(busqueda) ||
+                p.Codigo.Contains(busqueda));
+        }
+
+        if (categoriaId.HasValue)
+            consulta = consulta.Where(p => p.CategoriaId == categoriaId.Value);
+
+        return View(new ProductoListado
+        {
+            Busqueda = busqueda,
+            CategoriaId = categoriaId,
+            Categorias = await ObtenerCategoriasAsync(),
+            Productos = await consulta.OrderBy(p => p.Nombre).ThenBy(p => p.Codigo)
+                .Select(p => new ProductoFila
+                {
+                    Id = p.Id,
+                    Codigo = p.Codigo,
+                    Nombre = p.Nombre,
+                    Categoria = p.Categoria.Nombre,
+                    Precio = p.Precio,
+                    Cantidad = p.Cantidad,
+                    StockMinimo = p.StockMinimo
+                })
+                .ToListAsync()
+        });
+    }
 
     [HttpGet]
     public async Task<IActionResult> Crear() => await MostrarFormularioAsync(new ProductoFormulario());

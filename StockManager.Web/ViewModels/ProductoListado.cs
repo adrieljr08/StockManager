@@ -1,7 +1,13 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+
 namespace StockManager.Web.ViewModels;
 
 public class ProductoListado
 {
+    public string? Busqueda { get; init; }
+    public int? CategoriaId { get; init; }
+    public IReadOnlyList<SelectListItem> Categorias { get; init; } = [];
+    public bool TieneFiltros => !string.IsNullOrEmpty(Busqueda) || CategoriaId.HasValue;
     public IReadOnlyList<ProductoFila> Productos { get; init; } = [];
 }
 
