@@ -1,0 +1,11 @@
+@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+<h1>No se pudo completar la operación</h1>
+<p class="alert alert-danger" role="alert">Ocurrió un error. Intenta de nuevo en unos momentos.</p>
+@if (Model.ShowRequestId)
+{
+    <p>Identificador de la solicitud <code>@Model.RequestId</code></p>
+}
+<a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
