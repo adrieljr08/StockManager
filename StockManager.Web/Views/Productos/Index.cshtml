@@ -1,0 +1,45 @@
+@model ProductoListado
+@{
+    ViewData["Title"] = "Productos";
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h1 class="mb-0">Productos</h1>
+    <a id="registrar-producto" class="btn btn-primary" asp-action="Crear">Registrar producto</a>
+</div>
+<div class="panel">
+    @if (Model.Productos.Count == 0)
+    {
+        <p id="productos-vacios" class="mb-0">No hay productos registrados.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="tabla-productos" class="table align-middle mb-0">
+                <caption class="visually-hidden">Productos registrados</caption>
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Código</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Categoría</th>
+                        <th scope="col" class="text-end">Precio</th>
+                        <th scope="col" class="text-end">Cantidad</th>
+                        <th scope="col" class="text-end">Stock mínimo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var producto in Model.Productos)
+                    {
+                        <tr id="producto-@producto.Id">
+                            <th scope="row">@producto.Codigo</th>
+                            <td>@producto.Nombre</td>
+                            <td>@producto.Categoria</td>
+                            <td class="text-end">@producto.Precio.ToString("N2")</td>
+                            <td class="text-end">@producto.Cantidad</td>
+                            <td class="text-end">@producto.StockMinimo</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

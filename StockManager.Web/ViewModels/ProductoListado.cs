@@ -1,0 +1,17 @@
+namespace StockManager.Web.ViewModels;
+
+public class ProductoListado
+{
+    public IReadOnlyList<ProductoFila> Productos { get; init; } = [];
+}
+
+public class ProductoFila
+{
+    public int Id { get; init; }
+    public string Codigo { get; init; } = string.Empty;
+    public string Nombre { get; init; } = string.Empty;
+    public string Categoria { get; init; } = string.Empty;
+    public decimal Precio { get; init; }
+    public int Cantidad { get; init; }
+    public int StockMinimo { get; init; }
+}

@@ -12,6 +12,24 @@ namespace StockManager.Web.Controllers;
 public class ProductosController(ApplicationDbContext db) : Controller
 {
     [HttpGet]
+    public async Task<IActionResult> Index() => View(new ProductoListado
+    {
+        Productos = await db.Productos.AsNoTracking()
+            .OrderBy(p => p.Nombre).ThenBy(p => p.Codigo)
+            .Select(p => new ProductoFila
+            {
+                Id = p.Id,
+                Codigo = p.Codigo,
+                Nombre = p.Nombre,
+                Categoria = p.Categoria.Nombre,
+                Precio = p.Precio,
+                Cantidad = p.Cantidad,
+                StockMinimo = p.StockMinimo
+            })
+            .ToListAsync()
+    });
+
+    [HttpGet]
     public async Task<IActionResult> Crear() => await MostrarFormularioAsync(new ProductoFormulario());
 
     [HttpPost]
