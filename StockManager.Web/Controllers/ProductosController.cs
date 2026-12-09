@@ -5,6 +5,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using StockManager.Web.Data;
 using StockManager.Web.Models;
+using StockManager.Web.Models;
 using StockManager.Web.ViewModels;
 
 namespace StockManager.Web.Controllers;
@@ -35,53 +36,100 @@ public class ProductosController(ApplicationDbContext db) : Controller
     [HttpPost]
     public async Task<IActionResult> Crear(ProductoFormulario formulario)
     {
-        if (!ModelState.IsValid)
-            return await MostrarFormularioAsync(formulario);
-
-        var categoriaId = formulario.CategoriaId!.Value;
-        if (!await db.Categorias.AnyAsync(c => c.Id == categoriaId))
-        {
-            ModelState.AddModelError(nameof(formulario.CategoriaId), "Selecciona una categoría existente.");
-            return await MostrarFormularioAsync(formulario);
-        }
-
-        var producto = new Producto
-        {
-            Codigo = formulario.Codigo.Trim(),
-            Nombre = formulario.Nombre.Trim(),
-            Descripcion = formulario.Descripcion?.Trim(),
-            CategoriaId = categoriaId,
-            Precio = decimal.Parse(formulario.Precio.Replace(',', '.'), CultureInfo.InvariantCulture),
-            Cantidad = formulario.Cantidad!.Value,
-            StockMinimo = formulario.StockMinimo!.Value
-        };
-
+        var producto = new Producto();
         db.Productos.Add(producto);
-        try
-        {
-            await db.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
-        {
-            ModelState.AddModelError(nameof(formulario.Codigo), "Ya existe un producto con ese código.");
+        if (!await GuardarAsync(producto, formulario))
             return await MostrarFormularioAsync(formulario);
-        }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
-        {
-            ModelState.AddModelError(nameof(formulario.CategoriaId), "Selecciona una categoría existente.");
-            return await MostrarFormularioAsync(formulario);
-        }
 
         TempData["Exito"] = "Producto registrado correctamente.";
         return RedirectToAction(nameof(Crear));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Editar(int id)
+    {
+        var producto = await db.Productos.FindAsync(id);
+        if (producto is null)
+            return NotFound();
+
+        ViewData["ProductoId"] = id;
+        return await MostrarFormularioAsync(new ProductoFormulario
+        {
+            Codigo = producto.Codigo,
+            Nombre = producto.Nombre,
+            Descripcion = producto.Descripcion,
+            CategoriaId = producto.CategoriaId,
+            Precio = producto.Precio.ToString("0.00", CultureInfo.CurrentCulture),
+            Cantidad = producto.Cantidad,
+            StockMinimo = producto.StockMinimo
+        });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Editar(int id, ProductoFormulario formulario)
+    {
+        var producto = await db.Productos.FindAsync(id);
+        if (producto is null)
+            return NotFound();
+
+        ViewData["ProductoId"] = id;
+        if (!await GuardarAsync(producto, formulario))
+            return await MostrarFormularioAsync(formulario);
+
+        TempData["Exito"] = "Producto actualizado correctamente.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<bool> GuardarAsync(Producto producto, ProductoFormulario formulario)
+    {
+        if (!ModelState.IsValid)
+            return false;
+
+        var categoriaId = formulario.CategoriaId!.Value;
+        if (!await db.Categorias.AnyAsync(c => c.Id == categoriaId))
+        {
+            ModelState.AddModelError(nameof(formulario.CategoriaId), "Selecciona una categoría existente.");
+            return false;
+        }
+
+        producto.Codigo = formulario.Codigo.Trim();
+        producto.Nombre = formulario.Nombre.Trim();
+        producto.Descripcion = formulario.Descripcion?.Trim();
+        producto.CategoriaId = categoriaId;
+        producto.Precio = decimal.Parse(formulario.Precio.Replace(',', '.'), CultureInfo.InvariantCulture);
+        producto.Cantidad = formulario.Cantidad!.Value;
+        producto.StockMinimo = formulario.StockMinimo!.Value;
+
+        try
+        {
+            await db.SaveChangesAsync();
+            return true;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            ModelState.AddModelError(string.Empty, "El producto ya no está disponible.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            ModelState.AddModelError(nameof(formulario.Codigo), "Ya existe un producto con ese código.");
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 547 })
+        {
+            ModelState.AddModelError(nameof(formulario.CategoriaId), "Selecciona una categoría existente.");
+        }
+
+        return false;
+    }
+
     private async Task<IActionResult> MostrarFormularioAsync(ProductoFormulario formulario)
     {
-        formulario.Categorias = await db.Categorias.AsNoTracking()
+        formulario.Categorias = await ObtenerCategoriasAsync();
+        return View(formulario);
+    }
+
+    private Task<List<SelectListItem>> ObtenerCategoriasAsync() =>
+        db.Categorias.AsNoTracking()
             .OrderBy(c => c.Nombre)
             .Select(c => new SelectListItem(c.Nombre, c.Id.ToString()))
             .ToListAsync();
-        return View(nameof(Crear), formulario);
-    }
 }

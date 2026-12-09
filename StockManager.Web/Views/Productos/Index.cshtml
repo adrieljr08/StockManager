@@ -24,6 +24,7 @@
                         <th scope="col" class="text-end">Precio</th>
                         <th scope="col" class="text-end">Cantidad</th>
                         <th scope="col" class="text-end">Stock mínimo</th>
+                        <th scope="col">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -36,6 +37,12 @@
                             <td class="text-end">@producto.Precio.ToString("N2")</td>
                             <td class="text-end">@producto.Cantidad</td>
                             <td class="text-end">@producto.StockMinimo</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@producto.Id"
+                                       data-accion="editar" aria-label="Editar @producto.Nombre">Editar</a>
+                                </div>
+                            </td>
                         </tr>
                     }
                 </tbody>

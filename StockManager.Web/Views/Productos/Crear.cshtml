@@ -11,49 +11,9 @@
     </div>
 }
 <form id="form-producto" class="panel form-panel" asp-action="Crear" method="post">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <label asp-for="Codigo" class="form-label"></label>
-            <input asp-for="Codigo" class="form-control" maxlength="40" />
-            <span asp-validation-for="Codigo" class="text-danger"></span>
-        </div>
-        <div class="col-md-8">
-            <label asp-for="Nombre" class="form-label"></label>
-            <input asp-for="Nombre" class="form-control" maxlength="150" />
-            <span asp-validation-for="Nombre" class="text-danger"></span>
-        </div>
-        <div class="col-12">
-            <label asp-for="Descripcion" class="form-label"></label>
-            <textarea asp-for="Descripcion" class="form-control" maxlength="500" rows="3"></textarea>
-            <span asp-validation-for="Descripcion" class="text-danger"></span>
-        </div>
-        <div class="col-12">
-            <label asp-for="CategoriaId" class="form-label"></label>
-            <select asp-for="CategoriaId" asp-items="Model.Categorias" class="form-select">
-                <option value="">Selecciona una categoría</option>
-            </select>
-            <span asp-validation-for="CategoriaId" class="text-danger"></span>
-        </div>
-        <div class="col-md-4">
-            <label asp-for="Precio" class="form-label"></label>
-            <input asp-for="Precio" class="form-control" inputmode="decimal" maxlength="19" aria-describedby="ayuda-precio" />
-            <div id="ayuda-precio" class="form-text">Hasta dos decimales.</div>
-            <span asp-validation-for="Precio" class="text-danger"></span>
-        </div>
-        <div class="col-md-4">
-            <label asp-for="Cantidad" class="form-label"></label>
-            <input asp-for="Cantidad" class="form-control" inputmode="numeric" />
-            <span asp-validation-for="Cantidad" class="text-danger"></span>
-        </div>
-        <div class="col-md-4">
-            <label asp-for="StockMinimo" class="form-label"></label>
-            <input asp-for="StockMinimo" class="form-control" inputmode="numeric" />
-            <span asp-validation-for="StockMinimo" class="text-danger"></span>
-        </div>
-    </div>
+    <partial name="_Campos" model="Model" />
     <button id="guardar-producto" class="btn btn-primary" type="submit" disabled="@(Model.Categorias.Count == 0)">Registrar</button>
-    <a id="cancelar-producto" class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Cancelar</a>
+    <a id="cancelar-producto" class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
 </form>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

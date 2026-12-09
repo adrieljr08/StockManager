@@ -1,0 +1,14 @@
+@model ProductoFormulario
+@{
+    ViewData["Title"] = "Editar producto";
+}
+<h1 class="mb-3">Editar producto</h1>
+<form id="form-producto" class="panel form-panel" asp-action="Editar"
+      asp-route-id="@ViewData["ProductoId"]" method="post">
+    <partial name="_Campos" model="Model" />
+    <button id="guardar-producto" class="btn btn-primary" type="submit">Guardar cambios</button>
+    <a id="cancelar-producto" class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
