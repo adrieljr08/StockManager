@@ -1,0 +1,46 @@
+@model IReadOnlyList<Categoria>
+@{
+    ViewData["Title"] = "Categorías";
+}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
+    <h1 class="mb-0">Categorías</h1>
+    <a id="registrar-categoria" class="btn btn-primary" asp-action="Crear">Registrar categoría</a>
+</div>
+<div class="panel">
+    @if (Model.Count == 0)
+    {
+        <p id="categorias-vacias" class="mb-0">No hay categorías registradas.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table id="tabla-categorias" class="table align-middle mb-0">
+                <caption class="visually-hidden">Categorías registradas</caption>
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Descripción</th>
+                        <th scope="col">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var categoria in Model)
+                    {
+                        <tr id="categoria-@categoria.Id">
+                            <th scope="row">@categoria.Nombre</th>
+                            <td>@(string.IsNullOrEmpty(categoria.Descripcion) ? "—" : categoria.Descripcion)</td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@categoria.Id"
+                                       data-accion="editar" aria-label="Editar @categoria.Nombre">Editar</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Eliminar" asp-route-id="@categoria.Id"
+                                       data-accion="eliminar" aria-label="Eliminar @categoria.Nombre">Eliminar</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

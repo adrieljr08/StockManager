@@ -1,0 +1,21 @@
+@model Categoria
+@{
+    ViewData["Title"] = "Eliminar categoría";
+    var tieneProductos = ViewData["TieneProductos"] is true;
+}
+<h1 class="mb-3">Eliminar categoría</h1>
+<div class="panel form-panel">
+    @if (tieneProductos)
+    {
+        <p id="mensaje-bloqueo" class="alert alert-danger" role="alert">No se puede eliminar una categoría con productos asociados.</p>
+        <a id="cancelar-eliminacion" class="btn btn-outline-secondary" asp-action="Index">Volver a categorías</a>
+    }
+    else
+    {
+        <p>¿Quieres eliminar la categoría <strong>@Model.Nombre</strong>?</p>
+        <form id="form-eliminar-categoria" asp-action="Eliminar" asp-route-id="@Model.Id" method="post">
+            <button id="confirmar-eliminacion" class="btn btn-danger" type="submit">Eliminar</button>
+            <a id="cancelar-eliminacion" class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+        </form>
+    }
+</div>

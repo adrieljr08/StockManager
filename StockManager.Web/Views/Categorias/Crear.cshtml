@@ -1,0 +1,13 @@
+@model CategoriaFormulario
+@{
+    ViewData["Title"] = "Registrar categoría";
+}
+<h1 class="mb-3">Registrar categoría</h1>
+<form id="form-categoria" class="panel form-panel" asp-action="Crear" method="post">
+    <partial name="_Campos" model="Model" />
+    <button id="guardar-categoria" class="btn btn-primary" type="submit">Registrar</button>
+    <a id="cancelar-categoria" class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
