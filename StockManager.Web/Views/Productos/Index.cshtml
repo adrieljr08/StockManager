@@ -18,6 +18,12 @@
                 <option value="">Todas las categorías</option>
             </select>
         </div>
+        <div class="col-md-auto">
+            <div class="form-check mb-md-2">
+                <input asp-for="SoloStockBajo" class="form-check-input" />
+                <label asp-for="SoloStockBajo" class="form-check-label">Solo stock bajo</label>
+            </div>
+        </div>
         <div class="col-md-auto d-flex flex-wrap gap-2">
             <button id="aplicar-filtros" class="btn btn-primary" type="submit">Filtrar</button>
             <a id="limpiar-filtros" class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
@@ -46,6 +52,7 @@
                         <th scope="col" class="text-end">Precio</th>
                         <th scope="col" class="text-end">Cantidad</th>
                         <th scope="col" class="text-end">Stock mínimo</th>
+                        <th scope="col">Existencias</th>
                         <th scope="col">Acciones</th>
                     </tr>
                 </thead>
@@ -59,6 +66,16 @@
                             <td class="text-end">@producto.Precio.ToString("N2")</td>
                             <td class="text-end">@producto.Cantidad</td>
                             <td class="text-end">@producto.StockMinimo</td>
+                            <td>
+                                @if (producto.StockBajo)
+                                {
+                                    <span class="badge rounded-pill bg-warning text-dark" data-stock-bajo>Stock bajo</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">En nivel normal</span>
+                                }
+                            </td>
                             <td>
                                 <div class="d-flex flex-wrap gap-2">
                                     <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@producto.Id"

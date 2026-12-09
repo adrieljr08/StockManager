@@ -13,7 +13,7 @@ namespace StockManager.Web.Controllers;
 public class ProductosController(ApplicationDbContext db) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(string? busqueda, int? categoriaId)
+    public async Task<IActionResult> Index(string? busqueda, int? categoriaId, bool soloStockBajo)
     {
         busqueda = busqueda?.Trim();
         var consulta = db.Productos.AsNoTracking();
@@ -28,23 +28,28 @@ public class ProductosController(ApplicationDbContext db) : Controller
         if (categoriaId.HasValue)
             consulta = consulta.Where(p => p.CategoriaId == categoriaId.Value);
 
+        var filas = consulta.Select(p => new ProductoFila
+        {
+            Id = p.Id,
+            Codigo = p.Codigo,
+            Nombre = p.Nombre,
+            Categoria = p.Categoria.Nombre,
+            Precio = p.Precio,
+            Cantidad = p.Cantidad,
+            StockMinimo = p.StockMinimo,
+            StockBajo = p.Cantidad <= p.StockMinimo
+        });
+
+        if (soloStockBajo)
+            filas = filas.Where(p => p.StockBajo);
+
         return View(new ProductoListado
         {
             Busqueda = busqueda,
             CategoriaId = categoriaId,
+            SoloStockBajo = soloStockBajo,
             Categorias = await ObtenerCategoriasAsync(),
-            Productos = await consulta.OrderBy(p => p.Nombre).ThenBy(p => p.Codigo)
-                .Select(p => new ProductoFila
-                {
-                    Id = p.Id,
-                    Codigo = p.Codigo,
-                    Nombre = p.Nombre,
-                    Categoria = p.Categoria.Nombre,
-                    Precio = p.Precio,
-                    Cantidad = p.Cantidad,
-                    StockMinimo = p.StockMinimo
-                })
-                .ToListAsync()
+            Productos = await filas.OrderBy(p => p.Nombre).ThenBy(p => p.Codigo).ToListAsync()
         });
     }
 
