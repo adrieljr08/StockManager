@@ -5,7 +5,7 @@ using OpenQA.Selenium.Support.UI;
 namespace StockManager.Tests;
 
 [TestFixture]
-public class InventarioTests
+public partial class InventarioTests
 {
     private IWebDriver driver = null!;
     private WebDriverWait wait = null!;
@@ -220,7 +220,7 @@ public class InventarioTests
     public void ValidarCamposObligatoriosDeProducto()
     {
         CrearCategoria(Dato("Obligatorios"));
-        Pulsar(By.Id("nav-productos"));
+        AbrirRegistroProducto();
         EnviarFormulario("form-producto", "guardar-producto", omitirValidacionCliente: true);
 
         foreach (var campo in new[] { "Codigo", "Nombre", "Precio", "Cantidad", "StockMinimo" })
@@ -293,12 +293,18 @@ public class InventarioTests
         EsperarExito("Categoría registrada correctamente.");
     }
 
-    private void CompletarProducto(string categoria, string codigo, string precio = "25,50",
-        string cantidad = "3", string stock = "1")
+    private void AbrirRegistroProducto()
     {
         Pulsar(By.Id("nav-productos"));
+        Pulsar(By.Id("registrar-producto"));
+    }
+
+    private void CompletarProducto(string categoria, string codigo, string precio = "25,50",
+        string cantidad = "3", string stock = "1", string nombre = "Producto de prueba")
+    {
+        AbrirRegistroProducto();
         Escribir("Codigo", codigo);
-        Escribir("Nombre", "Producto de prueba");
+        Escribir("Nombre", nombre);
         new SelectElement(Visible(By.Id("CategoriaId"))).SelectByText(categoria);
         Escribir("Precio", precio);
         Escribir("Cantidad", cantidad);

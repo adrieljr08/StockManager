@@ -5,7 +5,6 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using StockManager.Web.Data;
 using StockManager.Web.Models;
-using StockManager.Web.Models;
 using StockManager.Web.ViewModels;
 
 namespace StockManager.Web.Controllers;

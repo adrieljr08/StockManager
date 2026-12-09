@@ -1,6 +1,6 @@
 # StockManager · Sistema de Gestión de Inventario
 
-Proyecto académico de Programación III del Instituto Tecnológico de las Américas (ITLA). El objetivo es administrar las categorías y los productos de un inventario, facilitar su búsqueda e identificar las existencias bajas. El Sprint 1 entrega la gestión de categorías y el registro de productos.
+Proyecto académico de Programación III del Instituto Tecnológico de las Américas (ITLA). El objetivo es administrar las categorías y los productos de un inventario, facilitar su búsqueda e identificar las existencias bajas. La versión v1.0 reúne diez historias implementadas en dos sprints.
 
 El sistema utiliza C#, .NET 8, ASP.NET Core MVC, Razor, HTML, CSS y Bootstrap 5. Los datos se almacenan en SQL Server mediante Entity Framework Core 8 con Code First. Las pruebas de navegador usan Selenium WebDriver, C# y NUnit. La planificación usa Jira, el control de versiones usa Git con GitHub como remoto previsto y las evidencias se preparan para OneDrive institucional.
 
@@ -44,7 +44,7 @@ dotnet build StockManager.sln
 dotnet run --project StockManager.Web
 ```
 
-Abre `http://localhost:5108`. Desde Visual Studio, abre `StockManager.sln`, selecciona `StockManager.Web` como proyecto de inicio y pulsa **F5** después de aplicar la migración. Empieza por registrar una categoría y, desde el menú **Productos**, registra un producto asociado.
+Abre `http://localhost:5108`. Desde Visual Studio, abre `StockManager.sln`, selecciona `StockManager.Web` como proyecto de inicio y pulsa **F5** después de aplicar la migración. Empieza por registrar una categoría y después elige **Productos → Registrar producto**. En el listado puedes editar o eliminar, buscar por nombre o código y combinar los filtros de categoría y stock bajo. Usa **Limpiar** para volver al listado completo.
 
 La migración `Inicial` ya está incluida. Para una modificación futura del modelo, usa `dotnet ef migrations add NombreDelCambio --project StockManager.Web`, revisa los archivos generados y aplica `database update`. Para comprobar si el modelo coincide con la última migración, ejecuta `dotnet ef migrations has-pending-model-changes --project StockManager.Web`. La aplicación usa la base persistente de SQL Server y las migraciones se aplican por separado.
 
@@ -66,8 +66,10 @@ Usa una base aislada llamada `StockManagerDB_Pruebas`. La suite registra categor
    ```powershell
    $env:STOCKMANAGER_SELENIUM = '1'
    $env:STOCKMANAGER_BASE_URL = 'http://localhost:5110'
-   dotnet test StockManager.Tests --logger "trx;LogFileName=Sprint1.trx"
+   dotnet test StockManager.Tests --logger "trx;LogFileName=StockManager-v1.0.trx"
    ```
+
+   Para ejecutar solo la regresión del Sprint 1, agrega `--filter "TestCategory!=Sprint2"`. Para ejecutar solo el Sprint 2, agrega `--filter "TestCategory=Sprint2"`.
 
    La suite usa un navegador sin ventana y esperas explícitas. La URL predeterminada es `http://localhost:5108` cuando no se define `STOCKMANAGER_BASE_URL`. Si Selenium Manager no puede resolver ChromeDriver, define `STOCKMANAGER_CHROME` con la ruta al ejecutable de Chrome y `STOCKMANAGER_CHROMEDRIVER` con la carpeta que contiene una versión compatible de ChromeDriver. Las pruebas se omiten si no se activa `STOCKMANAGER_SELENIUM`.
 
@@ -76,14 +78,14 @@ Usa una base aislada llamada `StockManagerDB_Pruebas`. La suite registra categor
 | Ruta | Contenido |
 | --- | --- |
 | `StockManager.sln` | Solución para Visual Studio 2022 |
-| `StockManager.Web/Controllers` | Navegación, consulta de categorías y operaciones de escritura |
+| `StockManager.Web/Controllers` | Operaciones y consultas de categorías y productos |
 | `StockManager.Web/Models` | Entidades del inventario y modelo de la vista de error |
 | `StockManager.Web/Data` | `ApplicationDbContext`, restricciones y relación uno a muchos |
-| `StockManager.Web/ViewModels` | Campos y validaciones de los formularios |
+| `StockManager.Web/ViewModels` | Campos y validaciones de formularios y datos del listado |
 | `StockManager.Web/Views` | Páginas Razor en español |
 | `StockManager.Web/wwwroot` | Bootstrap, scripts de validación y hoja de estilos |
 | `StockManager.Web/Migrations` | Migración inicial y snapshot de EF Core |
-| `StockManager.Tests` | Casos de navegador independientes para el Sprint 1 |
+| `StockManager.Tests` | Casos de navegador de los dos sprints |
 
 ## Backlog de Jira
 
@@ -102,7 +104,15 @@ Usa una base aislada llamada `StockManagerDB_Pruebas`. La suite registra categor
 
 **Sprint 1 · 16 puntos implementados.** Incluye registro, consulta, edición y eliminación de categorías, además del registro de productos. La pantalla de eliminación muestra una confirmación para categorías libres y bloquea aquellas que tienen productos. Los índices únicos comparan nombres de categoría y códigos de producto sin distinguir mayúsculas. El precio admite coma o punto decimal y hasta dos decimales.
 
-**Sprint 2 · 14 puntos planificados.** La consulta, edición, eliminación y los filtros de productos quedan para el siguiente sprint. El filtro de stock bajo usará la regla `Cantidad <= StockMinimo`. La versión v1.0 está prevista al finalizar ese sprint.
+**Sprint 2 · 14 puntos implementados.** Incluye listado, edición, eliminación confirmada, búsqueda por nombre o código, filtros combinables e indicador de stock bajo. El sistema aplica la regla `Cantidad <= StockMinimo` al consultar los productos, por lo que el estado refleja los cambios guardados en la cantidad o en el mínimo.
+
+## Release v1.0
+
+La versión usa la migración `Inicial` de ambos sprints. Una base del Sprint 1 conserva sus datos al arrancar con v1.0. En una base nueva, aplica la migración mediante los pasos de instalación.
+
+La etiqueta local `v1.0` identifica la versión en Git. Para generar una carpeta ejecutable en un equipo con el runtime de ASP.NET Core 8, usa `dotnet publish StockManager.Web -c Release -o ./artifacts/v1.0`. Configura allí la conexión del entorno y arranca con `dotnet StockManager.Web.dll`.
+
+La verificación de v1.0 se realizó con .NET 8, SQL Server 2022 y Selenium en Cloud. Pasaron los 20 casos de regresión del Sprint 1 y los 10 casos del Sprint 2. También se comprobó el listado vacío, la lectura de datos del Sprint 1 desde la versión empaquetada y el rechazo de solicitudes de edición y eliminación sin token antifalsificación.
 
 ### Git Flow y evidencias
 
@@ -112,6 +122,5 @@ Para la entrega académica en OneDrive institucional, reúne el archivo TRX de l
 
 ## Limitaciones conocidas
 
-- La pantalla **Productos** corresponde al formulario de registro durante el Sprint 1.
 - LocalDB requiere Windows. En Linux o macOS se debe configurar un servidor SQL Server accesible.
 - La suite necesita una aplicación iniciada con una base de pruebas y un ChromeDriver compatible.
