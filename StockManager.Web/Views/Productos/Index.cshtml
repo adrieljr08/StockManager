@@ -41,6 +41,8 @@
                                 <div class="d-flex flex-wrap gap-2">
                                     <a class="btn btn-sm btn-outline-primary" asp-action="Editar" asp-route-id="@producto.Id"
                                        data-accion="editar" aria-label="Editar @producto.Nombre">Editar</a>
+                                    <a class="btn btn-sm btn-outline-danger" asp-action="Eliminar" asp-route-id="@producto.Id"
+                                       data-accion="eliminar" aria-label="Eliminar @producto.Nombre">Eliminar</a>
                                 </div>
                             </td>
                         </tr>

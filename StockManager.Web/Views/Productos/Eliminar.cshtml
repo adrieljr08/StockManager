@@ -1,0 +1,12 @@
+@model Producto
+@{
+    ViewData["Title"] = "Eliminar producto";
+}
+<h1 class="mb-3">Eliminar producto</h1>
+<div class="panel form-panel">
+    <p>¿Quieres eliminar el producto <strong>@Model.Nombre</strong> (<strong>@Model.Codigo</strong>)?</p>
+    <form id="form-eliminar-producto" asp-action="Eliminar" asp-route-id="@Model.Id" method="post">
+        <button id="confirmar-eliminacion-producto" class="btn btn-danger" type="submit">Eliminar</button>
+        <a id="cancelar-eliminacion-producto" class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    </form>
+</div>

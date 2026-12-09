@@ -80,6 +80,37 @@ public class ProductosController(ApplicationDbContext db) : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> Eliminar(int id)
+    {
+        var producto = await db.Productos.AsNoTracking().SingleOrDefaultAsync(p => p.Id == id);
+        return producto is null ? NotFound() : View(producto);
+    }
+
+    [HttpPost, ActionName(nameof(Eliminar))]
+    public async Task<IActionResult> ConfirmarEliminacion(int id)
+    {
+        var producto = await db.Productos.FindAsync(id);
+        if (producto is null)
+        {
+            TempData["Error"] = "El producto ya no está disponible.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        db.Productos.Remove(producto);
+        try
+        {
+            await db.SaveChangesAsync();
+            TempData["Exito"] = "Producto eliminado correctamente.";
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            TempData["Error"] = "El producto ya no está disponible.";
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
+
     private async Task<bool> GuardarAsync(Producto producto, ProductoFormulario formulario)
     {
         if (!ModelState.IsValid)
